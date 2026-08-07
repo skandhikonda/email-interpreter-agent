@@ -4,8 +4,7 @@ import logging
 
 from dotenv import load_dotenv
 
-from app.services.gmail_service import GmailService
-from app.services.openai_service import OpenAIService
+from app.agents.email_agent import EmailInterpreterAgent
 
 
 def main() -> None:
@@ -16,24 +15,10 @@ def main() -> None:
     )
 
     try:
-        gmail_service = GmailService()
-        emails = gmail_service.get_latest_emails(max_results=3)
+        agent = EmailInterpreterAgent()
+        summary = agent.run(max_results=3)
 
-        if not emails:
-            logging.info("No recent emails available to summarize.")
-            return
-
-        ai_service = OpenAIService()
-        summary = ai_service.summarize_emails(emails)
-
-        print("Summary:")
-        print(summary.summary_text)
-        print()
-        print("Action Items:")
-        for item in summary.action_items:
-            print(f"- {item}")
-        print()
-        print("Urgent:", "Yes" if summary.urgent else "No")
+        print(agent.print_formatted_report(summary))
     except Exception as error:
         logging.exception("Failed to retrieve or summarize Gmail messages.")
         raise SystemExit(1) from error

@@ -1,14 +1,22 @@
 from __future__ import annotations
 
 import logging
+import sys
 from html import escape
+from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Query
 from fastapi.responses import HTMLResponse
 
-from app.services.gmail_service import GmailService
-from app.services.openai_service import OpenAIService
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+try:
+    from app.agents.email_agent import EmailInterpreterAgent
+except ModuleNotFoundError:
+    from agents.email_agent import EmailInterpreterAgent
 
 load_dotenv()
 
@@ -81,17 +89,13 @@ def home(count: int | None = Query(None, ge=1, le=20)) -> HTMLResponse:
         return HTMLResponse(content=_render_page(), status_code=200)
 
     try:
-        gmail_service = GmailService()
-        emails = gmail_service.get_latest_emails(max_results=count)
-
-        if not emails:
-            return HTMLResponse(content=_render_page(_render_error("No emails were found in the inbox."), count), status_code=200)
-
-        openai_service = OpenAIService()
-        summary = openai_service.summarize_emails(emails)
+        agent = EmailInterpreterAgent()
+        summary = agent.run(max_results=count)
 
         content = _render_summary(summary.summary_text, summary.action_items, summary.urgent)
         return HTMLResponse(content=_render_page(content, count), status_code=200)
+    except ValueError as error:
+        return HTMLResponse(content=_render_page(_render_error(str(error)), count), status_code=200)
     except Exception as error:
         logger.exception("Failed to summarize emails via browser request.")
         return HTMLResponse(content=_render_page(_render_error(str(error)), count), status_code=500)
