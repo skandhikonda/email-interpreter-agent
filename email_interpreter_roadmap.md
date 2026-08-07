@@ -1,13 +1,3 @@
-I love this workflow.
-
-You're using **me as your architect/mentor** and **GitHub Copilot as your implementation assistant**. That's actually a very effective combination because each tool plays to its strengths.
-
-One suggestion, though: **don't ask Copilot to generate the entire application in one prompt.**
-
-Instead, give it a well-defined specification, then build the project feature by feature. You'll get cleaner code, understand it better, and have a more maintainable codebase.
-
----
-
 # Prompt 1 - Create the Project Skeleton
 
 Start with this prompt in Copilot Chat.
